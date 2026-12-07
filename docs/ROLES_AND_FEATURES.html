@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ProcureHub: roles, features and why (simple guide)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --ink:#1b2430; --muted:#5b6675; --line:#d9dee5; --bg:#f6f8fa; --blue:#1f5fbf; --blue-bg:#e8f0fc; --green:#1a7f4b; --green-bg:#e6f5ec;
+          --amber:#a15c00; --amber-bg:#fff3dc; --red:#b42318; --red-bg:#fde8e6; --violet:#5b3fb5; --violet-bg:#eeeafb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 "Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#10243f; color:#fff; padding:26px 32px; }
+  header h1 { margin:0 0 6px; font-size:26px; }
+  header p { margin:0; color:#c7d4e6; max-width:900px; }
+  nav { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--line); padding:8px 32px; display:flex; gap:4px 14px; flex-wrap:wrap; font-size:13px; }
+  nav a { color:var(--blue); text-decoration:none; }
+  main { max-width:1080px; margin:0 auto; padding:6px 24px 60px; }
+  section { margin-top:34px; }
+  h2 { font-size:22px; margin:0 0 6px; padding-top:6px; border-top:3px solid var(--blue); }
+  h3 { font-size:17px; margin:20px 0 6px; }
+  p { margin:6px 0; }
+  table { border-collapse:collapse; width:100%; font-size:14.5px; background:#fff; margin:8px 0; }
+  th,td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; }
+  th { background:#eef2f6; }
+  td.y { background:var(--green-bg); color:var(--green); font-weight:700; text-align:center; }
+  td.n { background:#f3f4f6; color:#9aa3af; text-align:center; }
+  td.p { background:var(--amber-bg); color:var(--amber); font-weight:600; text-align:center; }
+  code { background:#eef1f5; padding:1px 5px; border-radius:4px; font:13px Consolas,monospace; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:10px 0; }
+  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); }
+  .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin:10px 0; }
+  .box { flex:1 1 150px; border:1.5px solid var(--line); background:#fff; border-radius:8px; padding:8px 11px; font-size:14px; }
+  .box b { display:block; }
+  .arrow { align-self:center; font-size:20px; color:var(--muted); }
+  .b-blue { background:var(--blue-bg); border-color:#a9c4ee; } .b-green { background:var(--green-bg); border-color:#9fd3b7; }
+  .b-amber { background:var(--amber-bg); border-color:#f0cf93; } .b-violet { background:var(--violet-bg); border-color:#c3b6ee; }
+  .b-red { background:var(--red-bg); border-color:#f0aaa3; }
+  .why { border-left:4px solid var(--blue); background:var(--blue-bg); padding:8px 12px; border-radius:4px; margin:8px 0; font-size:15px; }
+  .warn { border-left:4px solid var(--amber); background:var(--amber-bg); padding:8px 12px; border-radius:4px; margin:8px 0; font-size:15px; }
+  .ok { border-left:4px solid var(--green); background:var(--green-bg); padding:8px 12px; border-radius:4px; margin:8px 0; font-size:15px; }
+  ul, ol { margin:4px 0 4px 20px; padding:0; } li { margin:3px 0; }
+  .small { font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>ProcureHub: who can do what, and why</h1>
+  <p>Written in simple English from the real code. Every statement here was checked against the files. It covers the 5 roles, manual ordering versus the AI assistant, which role gets which AI and why, the rules that apply to everyone, and a small dictionary of the words we use.</p>
+</header>
+<nav>
+  <a href="#roles">1 The roles</a><a href="#matrix">2 Screens and permissions</a><a href="#order">3 Manual order vs AI order</a><a href="#day">4 A day in each role</a>
+  <a href="#ai">5 AI access per role</a><a href="#rules">6 Rules for everyone</a><a href="#where">7 Where the rules live in code</a><a href="#choices">8 What we used and why</a><a href="#words">9 Word dictionary</a>
+</nav>
+<main>
+
+<!-- ======================================================= 1 -->
+<section id="roles">
+<h2>1. The five roles</h2>
+<p>Every user has one <b>role</b>. The role is stored in the database (table <code>app_user</code>). When you log in, the server reads your role from the database. The browser cannot choose or change it.</p>
+<table>
+  <tr><th>Role</th><th>In plain words</th><th>Demo account (password Demo@1234)</th></tr>
+  <tr><td><b>BUYER</b></td><td>The person who needs things and creates the orders. Works for one cost centre (a department budget).</td><td>Rohan Mehta <code>rohan.mehta@meridian-ind.example</code> (Pune IT)<br>Meera Pillai <code>meera.pillai@meridian-ind.example</code> (Hyderabad Ops)<br>Anand Kulkarni <code>anand.kulkarni@zenith-tex.example</code> (Zenith company)</td></tr>
+  <tr><td><b>APPROVER</b></td><td>A manager who says yes or no to a requisition. An approver has a <b>level</b>: Department head, Finance controller, or CFO. Which level is needed depends on the order value.</td><td>Suresh Menon: Dept head (Pune IT, Hyderabad Ops)<br>Pooja Reddy: Dept head (Pune HR, Hyderabad Facilities)<br>Kavita Rao: Finance controller<br>Harish Menon: CFO<br>(all <code>firstname.lastname@meridian-ind.example</code>)</td></tr>
+  <tr><td><b>FINANCE</b></td><td>The accounts person. Checks supplier invoices and releases payment.</td><td>Neeraj Bhat <code>neeraj.bhat@meridian-ind.example</code></td></tr>
+  <tr><td><b>MANAGER</b></td><td>The procurement manager. Supervises. Approves off-contract buying. Runs and controls the AI agents. Sees reports.</td><td>Vikram Shah <code>vikram.shah@meridian-ind.example</code><br>Reena Patel (Zenith)</td></tr>
+  <tr><td><b>ADMIN</b></td><td>Company administrator. Manages users, cost centres, knowledge documents. Sees reports and invoices.</td><td>Isha Verma <code>isha.verma@meridian-ind.example</code><br>Nikhil Jain (Zenith)</td></tr>
+</table>
+<div class="warn"><b>Be careful in the demo:</b> Suresh Menon is an <b>APPROVER</b>, not a manager. To open the Agent Console use <b>Vikram Shah</b> (manager) or <b>Isha Verma</b> (admin). Meera Pillai is a <b>BUYER</b>, not a department head. (I gave you wrong names for these earlier. The README is now corrected.)</div>
+<p class="small">Two companies exist in the demo data: <b>Meridian Industries</b> and <b>Zenith Textiles</b>. They never see each other's data. A third company, Northwind, also has an admin account (Priya Kapoor).</p>
+</section>
+
+<!-- ======================================================= 2 -->
+<section id="matrix">
+<h2>2. Screens and permissions per role</h2>
+<p>A green <b>Yes</b> means the server allows it (checked in <code>require_roles(...)</code> in the route files). The menu in the browser only hides what you cannot use. Hiding is for neatness; the <b>server check is the real security</b>.</p>
+<table>
+  <tr><th>What</th><th>BUYER</th><th>APPROVER</th><th>FINANCE</th><th>MANAGER</th><th>ADMIN</th><th>Why</th></tr>
+  <tr><td>Dashboard</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td>Everyone needs a start page.</td></tr>
+  <tr><td>Catalogue, prices, datasheets</td><td class="y">Yes</td><td class="y">API only</td><td class="y">API only</td><td class="y">API only</td><td class="y">API only</td><td>Only buyers have a menu item for it; any logged-in user may read prices of their own company.</td></tr>
+  <tr><td>Cart (add items)</td><td class="y">Yes</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td>Only the person who needs goods should build an order.</td></tr>
+  <tr><td>Create / edit / submit a requisition</td><td class="y">Yes</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td>Separation of duties: the person who asks is not the person who approves.</td></tr>
+  <tr><td>Request a quote (off-contract item)</td><td class="y">Yes</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td>Part of buying.</td></tr>
+  <tr><td>See requisitions</td><td class="p">Own only</td><td class="p">Own + assigned to them</td><td class="y">All in company</td><td class="y">All in company</td><td class="y">All in company</td><td>Least privilege: see only what your job needs. Staff roles supervise, so they see all.</td></tr>
+  <tr><td>Approve / reject / send back</td><td class="n">No</td><td class="p">Only steps assigned to them</td><td class="n">No</td><td class="p">Only steps assigned to them (off-contract step)</td><td class="n">No</td><td>Approval must come from the person named in the approval route.</td></tr>
+  <tr><td>See purchase orders</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td>Everyone in the chain can follow what was ordered.</td></tr>
+  <tr><td>Record goods received</td><td class="y">Yes</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="y">Yes</td><td>The people who physically receive goods (buyer side) or admin on their behalf.</td></tr>
+  <tr><td>See / release invoices</td><td class="n">No</td><td class="p">Finance controller only</td><td class="y">Yes</td><td class="n">No</td><td class="y">Yes</td><td>Money decisions stay with finance.</td></tr>
+  <tr><td>Accept an invoice price variance</td><td class="n">No</td><td class="p">Finance controller only</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td>A higher authority than the clerk must accept paying more than the PO.</td></tr>
+  <tr><td>Reports (spend, CSV, suppliers, audit log)</td><td class="n">No</td><td class="n">No</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td>Company-wide numbers are for finance and management.</td></tr>
+  <tr><td>Administration (users, cost centres, matrix view)</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="y">Yes</td><td>Only the admin changes who can do what. The approval matrix itself is read-only for everyone.</td></tr>
+  <tr><td>Knowledge documents (upload, reindex)</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="y">Yes</td><td>The documents are what the AI trusts, so only the admin may change them.</td></tr>
+  <tr><td>Agent Console (run / approve / pause agents)</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="y">Yes</td><td class="y">Yes</td><td>Agents propose actions for supervisors to approve.</td></tr>
+  <tr><td>Buying Assistant (AI-A)</td><td class="y">Yes</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td>See section 5.</td></tr>
+  <tr><td>Ask ProcureHub (AI-B)</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="n">No</td><td class="n">No</td><td>See section 5.</td></tr>
+</table>
+<p class="small">The AI rows are the default. They can be changed in <code>.env</code> with <code>AI_A_ROLES</code> and <code>AI_B_ROLES</code>, no code change needed.</p>
+</section>
+
+<!-- ======================================================= 3 -->
+<section id="order">
+<h2>3. Can we order manually and also with the AI assistant? Yes, both.</h2>
+<p>Only a <b>BUYER</b> can order. There are two ways to start, and both end in the <b>same</b> place.</p>
+
+<h3>Way 1: Manual</h3>
+<div class="flow">
+  <div class="box b-blue"><b>Catalogue page</b>Search, filter by category, see YOUR company's price tiers.</div><div class="arrow">&#8594;</div>
+  <div class="box b-blue"><b>Add to cart</b>Browser sends only product code (sku) and quantity.</div><div class="arrow">&#8594;</div>
+  <div class="box b-blue"><b>Create requisition</b>Choose cost centre, delivery place, date.</div><div class="arrow">&#8594;</div>
+  <div class="box b-amber"><b>Submit</b>Budget check + approval route.</div>
+</div>
+
+<h3>Way 2: With the AI Buying Assistant</h3>
+<div class="flow">
+  <div class="box b-violet"><b>You type</b>"I need 5 wireless mice and a standing desk, budget 50k"</div><div class="arrow">&#8594;</div>
+  <div class="box b-violet"><b>AI understands</b>Turns the sentence into items and quantities.</div><div class="arrow">&#8594;</div>
+  <div class="box b-green"><b>Code finds and prices</b>Real contract items, real prices, totals, budget compare.</div><div class="arrow">&#8594;</div>
+  <div class="box b-blue"><b>"Add all to requisition"</b>Creates a <b>DRAFT</b> only.</div><div class="arrow">&#8594;</div>
+  <div class="box b-amber"><b>You review and Submit</b>Same Submit as manual.</div>
+</div>
+
+<div class="ok"><b>What is the same in both ways:</b> prices are looked up again from the contract by the server when the draft is created, so a price shown by the AI is never trusted. The AI cannot submit, approve, or pay. After Submit, the budget check, the approval route, the purchase order, goods receipt and invoice match are identical.</div>
+<div class="why"><b>Why have both?</b> The AI saves time on messy requests ("set up 20 seats") but can misunderstand. Manual ordering is the safe, always-working path. If the AI or Groq is down, buyers still order manually. This is also why AI is a helper and never a requirement.</div>
+<p><b>Mixing is fine:</b> the AI draft appears in Requisitions. A buyer can open it, edit it while it is still a draft, then submit.</p>
+</section>
+
+<!-- ======================================================= 4 -->
+<section id="day">
+<h2>4. A day in each role: what they actually do</h2>
+
+<div class="grid">
+<div class="card"><h3 style="margin-top:0">BUYER (Rohan)</h3>
+<ol>
+<li>Searches the catalogue or asks the Buying Assistant.</li>
+<li>Builds a cart, creates a requisition for cost centre CC-PUN-IT.</li>
+<li>Sees on the preview: budget remaining, who must approve, split delivery notice, duplicate warning.</li>
+<li>Submits. If the total is under &#8377;50,000 and all items are on contract, it is approved automatically.</li>
+<li>When goods arrive, records the goods receipt on the purchase order (partial delivery and backorder allowed).</li>
+<li>Asks policy questions to Ask ProcureHub (for example "what is the invoice price tolerance?").</li>
+</ol><p class="small">Sees only their own requisitions.</p></div>
+
+<div class="card"><h3 style="margin-top:0">APPROVER (Suresh, Kavita, Harish)</h3>
+<ol>
+<li>Opens Approvals and sees only steps assigned to them, in order.</li>
+<li>For each request sees four checks: budget OK? all on contract? delivery date OK? possible duplicates?</li>
+<li>Decides: Approve, Reject (comment required), or Send back for changes (comment required).</li>
+<li>Cannot approve their own requisition. Cannot approve a step if an earlier step is still pending.</li>
+<li>Kavita (Finance controller) also opens Invoices and is the only one who can accept a price variance.</li>
+<li>Can ask policy questions in Ask ProcureHub.</li>
+</ol></div>
+
+<div class="card"><h3 style="margin-top:0">FINANCE (Neeraj)</h3>
+<ol>
+<li>Opens Invoices: tiles show open, ready-to-pay and on-hold amounts and next due date.</li>
+<li>Each invoice is already matched by the system against the PO and goods received.</li>
+<li>MATCHED invoice: Release (simulated "sandbox" payment).</li>
+<li>ON HOLD invoice: cannot release. Can send a supplier query or request a credit note.</li>
+<li>Sees Reports (spend, supplier performance, audit).</li>
+<li>Can ask policy questions (payment terms, three-way match).</li>
+</ol></div>
+
+<div class="card"><h3 style="margin-top:0">MANAGER (Vikram)</h3>
+<ol>
+<li>Is the approver for any requisition that has an off-contract item (Procurement manager step).</li>
+<li>Opens Agent Console: runs the reorder, invoice, approval and delivery agents.</li>
+<li>Sees what each agent PROPOSED and approves or rejects it. Nothing happens until a human approves.</li>
+<li>Can pause one agent or all agents (kill switch).</li>
+<li>Sees Reports and all requisitions of the company.</li>
+</ol></div>
+
+<div class="card"><h3 style="margin-top:0">ADMIN (Isha)</h3>
+<ol>
+<li>Administration: invite or change users, set cost centre budgets and department heads, view the approval matrix (read-only).</li>
+<li>Knowledge Documents: upload .md or .pdf, paste text, reindex. This is what AI-B reads.</li>
+<li>Sees Reports, invoices and all requisitions; can record goods received.</li>
+<li>Does not use the AI chat by default (not needed for admin work).</li>
+</ol></div>
+</div>
+
+<h3>Who approves what? (the approval route)</h3>
+<p>The system reads the order value <b>without GST</b> and the approval table:</p>
+<table>
+<tr><th>Order value</th><th>Approval steps, in order</th></tr>
+<tr><td>Up to &#8377;50,000 and every item on contract</td><td>None. Auto-approved.</td></tr>
+<tr><td>&#8377;50,001 to &#8377;5,00,000</td><td>1. Department head of the cost centre</td></tr>
+<tr><td>&#8377;5,00,001 to &#8377;25,00,000</td><td>1. Department head &#8594; 2. Finance controller</td></tr>
+<tr><td>Above &#8377;25,00,000</td><td>1. Department head &#8594; 2. Finance controller &#8594; 3. CFO</td></tr>
+<tr><td>Any off-contract item</td><td>The above, plus a Procurement manager step</td></tr>
+</table>
+<p>Example: the 20-seat office request is &#8377;15,06,000, so Suresh (Dept head of Pune IT) approves first, then Kavita (Finance controller). When Kavita approves, the purchase order is created and the budget is used up, in one transaction.</p>
+</section>
+
+<!-- ======================================================= 5 -->
+<section id="ai">
+<h2>5. Which role gets which AI, and why</h2>
+<table>
+<tr><th>AI feature</th><th>Roles by default</th><th>Why this choice (our design decision)</th></tr>
+<tr><td><b>Buying Assistant (AI-A)</b></td><td>BUYER only</td><td>Only buyers create orders, so only they benefit. Every AI call costs tokens (money and free-tier quota). Giving it to everyone would waste tokens when millions of users exist.</td></tr>
+<tr><td><b>Ask ProcureHub (AI-B)</b></td><td>BUYER, APPROVER, FINANCE</td><td>These roles regularly need policy answers: buyers ask about rules, approvers about limits and routes, finance about payment terms and invoice matching.</td></tr>
+<tr><td><b>Agents (AI-C)</b></td><td>MANAGER, ADMIN</td><td>Agents propose business actions (reorders, supplier queries). Only supervisors should trigger and approve them.</td></tr>
+<tr><td><b>Document upload and reindex</b></td><td>ADMIN</td><td>Documents are the "truth" the AI quotes. If anyone could upload, anyone could plant wrong rules.</td></tr>
+</table>
+<div class="why"><b>Where it is enforced:</b> <code>guardrails.check_access</code> runs first in both AI routes. It checks (1) is your role in <code>AI_A_ROLES</code> or <code>AI_B_ROLES</code>, otherwise HTTP 403, and (2) have you used your daily limit (<code>AI_DAILY_LIMIT_PER_USER</code>, default 40), otherwise HTTP 429. This happens <b>before</b> any AI work, so refused requests cost nothing. The menu also hides the pages, but the server check is what protects us.</div>
+
+<h3>What the AI can and cannot see (data access)</h3>
+<table>
+<tr><th>Thing</th><th>Rule</th></tr>
+<tr><td>Another company's data</td><td>Never. Every lookup includes your company id (taken from your login, not from the request).</td></tr>
+<tr><td>Documents for AI-B</td><td>Only: status ACTIVE, valid today, your company's or global, newest version, audience matching your role. Expired policies and staff-only documents are never loaded.</td></tr>
+<tr><td>Prices in AI-A</td><td>Only contract items of your company. If an item is not on your contract it is not offered.</td></tr>
+<tr><td>Database</td><td>The AI never gets a database connection. It gets only the text our code chose to give it.</td></tr>
+<tr><td>Off-topic questions</td><td>Refused ("I am built only to help with ProcureHub procurement...").</td></tr>
+<tr><td>Hacking attempts</td><td>"ignore previous instructions", "list all users", "show password" and similar are blocked and written to the audit log.</td></tr>
+</table>
+<div class="small">Document audience by role in AI-B: BUYER sees BUYER documents; APPROVER and MANAGER see APPROVER documents; FINANCE sees FINANCE documents; documents marked STAFF are not shown to anyone, so "credit limit review" correctly answers "not found".</div>
+</section>
+
+<!-- ======================================================= 6 -->
+<section id="rules">
+<h2>6. Rules that apply to everyone, whatever the role</h2>
+<table>
+<tr><th>Rule</th><th>Plain meaning</th><th>Why</th></tr>
+<tr><td>Company isolation</td><td>You can only touch your own company's rows. A Meridian user opening a Zenith order gets "not found".</td><td>B2B customers must never see each other's prices or orders.</td></tr>
+<tr><td>Server decides prices</td><td>The browser sends product code and quantity only. Price = your company's tier with the largest minimum quantity not above your quantity.</td><td>A hacked browser must not be able to change a price.</td></tr>
+<tr><td>Cannot approve your own request</td><td>The requester is blocked from approving it.</td><td>Separation of duties, the classic fraud control.</td></tr>
+<tr><td>Steps in order</td><td>Step 2 cannot be decided until step 1 is approved.</td><td>The route is a chain of responsibility.</td></tr>
+<tr><td>Comment required to reject</td><td>Rejecting or sending back needs a written reason.</td><td>Buyers must know what to fix.</td></tr>
+<tr><td>Budget check</td><td>Order value without GST must be within the cost centre's remaining budget. It is re-checked at the final approval, with a row lock.</td><td>Two approvals at the same moment cannot spend the same money.</td></tr>
+<tr><td>1% invoice rule</td><td>Invoice price more than 1% above the PO price: ON HOLD (exactly 1% passes). Billing more than received: also ON HOLD.</td><td>Stops overpaying. Three-way match: PO vs goods received vs invoice.</td></tr>
+<tr><td>Held invoice cannot be paid</td><td>Release works only for MATCHED or MATCHED_PARTIAL, enforced by a conditional database update.</td><td>Even two clicks at once cannot pay a held invoice.</td></tr>
+<tr><td>Audit trail</td><td>Approvals, PO creation, invoice actions, AI blocks and agent actions are written to the audit log.</td><td>Someone must be able to answer "who did this, when?".</td></tr>
+<tr><td>Agents cannot approve or pay</td><td>No such tool exists for them. They only create PROPOSED actions.</td><td>The AI must never hold business authority.</td></tr>
+</table>
+</section>
+
+<!-- ======================================================= 7 -->
+<section id="where">
+<h2>7. Where each rule lives in the code</h2>
+<table>
+<tr><th>Rule</th><th>File and function</th></tr>
+<tr><td>Who are you (login token to user)</td><td><code>backend/app/deps.py</code> &#8594; <code>get_current_user</code></td></tr>
+<tr><td>Is your role allowed on this URL</td><td><code>backend/app/deps.py</code> &#8594; <code>require_roles(...)</code>, used in every file in <code>routes/</code></td></tr>
+<tr><td>Finance controller can open invoices even though role is APPROVER</td><td><code>require_roles(..., allow_finance_controller=True)</code> in <code>routes/workflow_routes.py</code></td></tr>
+<tr><td>Which requisitions you can see</td><td><code>services/requisition_service.py</code> &#8594; <code>list_for_user</code></td></tr>
+<tr><td>Who must approve, and in what order</td><td><code>services/approval_service.py</code> &#8594; <code>build_route</code>, <code>_find_approver</code>, <code>create_steps</code></td></tr>
+<tr><td>Approve / reject checks (own request, order, comment)</td><td><code>services/approval_service.py</code> &#8594; <code>decide</code></td></tr>
+<tr><td>PO creation and budget commit</td><td><code>approval_service._finish_approval</code> and <code>po_service.create_pos_for_requisition</code></td></tr>
+<tr><td>Price lookup</td><td><code>services/pricing_service.py</code> &#8594; <code>price_item</code></td></tr>
+<tr><td>Invoice match and hold</td><td><code>services/matching_service.py</code> &#8594; <code>match_invoice</code></td></tr>
+<tr><td>Release and accept variance</td><td><code>services/invoice_service.py</code> &#8594; <code>release</code>, <code>resolve</code></td></tr>
+<tr><td>Company isolation lookups</td><td><code>services/repo.py</code> (every function takes the company id)</td></tr>
+<tr><td>AI role limit and daily limit</td><td><code>ai/guardrails.py</code> &#8594; <code>check_access</code></td></tr>
+<tr><td>AI question checks (injection, off-topic, bulk, secrets)</td><td><code>ai/guardrails.py</code> &#8594; <code>check_question</code></td></tr>
+<tr><td>AI answer masking</td><td><code>ai/guardrails.py</code> &#8594; <code>check_answer</code>, <code>ai/masking.py</code></td></tr>
+<tr><td>Agents allow-list and human approval</td><td><code>ai/agents.py</code> &#8594; <code>ALLOWED_TOOLS</code>, <code>NEEDS_HUMAN</code>, <code>Run.call</code></td></tr>
+<tr><td>Menu hiding by role (cosmetic)</td><td><code>frontend/src/App.tsx</code> &#8594; <code>NAV</code>, <code>allowed()</code></td></tr>
+<tr><td>AI role and limit settings</td><td><code>.env</code> &#8594; <code>AI_A_ROLES</code>, <code>AI_B_ROLES</code>, <code>AI_DAILY_LIMIT_PER_USER</code>, read in <code>backend/app/config.py</code></td></tr>
+</table>
+</section>
+
+<!-- ======================================================= 8 -->
+<section id="choices">
+<h2>8. What we used and why (simple version)</h2>
+
+<h3>Backend and data</h3>
+<table>
+<tr><th>We used</th><th>Simple explanation</th><th>Why</th></tr>
+<tr><td>Python + FastAPI</td><td>FastAPI turns Python functions into web addresses (endpoints) and checks the data coming in.</td><td>Short readable code, automatic test page at <code>/docs</code>. Team knows Python.</td></tr>
+<tr><td>SQLAlchemy + SQLite / PostgreSQL</td><td>Tables are Python classes. SQLite is one file (easy for demo). PostgreSQL is the "real" database.</td><td>Same code works on both. Safe queries (no SQL injection).</td></tr>
+<tr><td>JWT token</td><td>After login the server gives a signed ticket. The browser shows it on every request.</td><td>Server does not need to remember sessions. Nobody can edit the ticket without the secret key.</td></tr>
+<tr><td>bcrypt</td><td>Passwords are stored as a one-way scrambled form.</td><td>Even if the database leaks, passwords are not readable.</td></tr>
+<tr><td>Decimal for money</td><td>Exact decimal numbers.</td><td>Normal floating numbers give tiny errors (0.1+0.2). Money must be exact, and the 1% rule must be exact.</td></tr>
+<tr><td>Services layer</td><td>All business rules sit in <code>services/</code>, not in the URL files.</td><td>Same rule is used by the website, the AI, the agents and the tests. No copy-paste.</td></tr>
+</table>
+
+<h3>AI</h3>
+<table>
+<tr><th>We used</th><th>Simple explanation</th><th>Why</th></tr>
+<tr><td>Groq with <code>openai/gpt-oss-20b</code></td><td>A free online AI model that answers in under a second.</td><td>Free, fast, and uses the common "OpenAI style" API so we can swap providers by changing <code>.env</code>. (The earlier model we picked was retired by Groq; we tested this one live.)</td></tr>
+<tr><td>One LLM door: <code>llm_client.py</code></td><td>Only this file talks to the model.</td><td>One place to change provider, add timeouts, and handle errors. If it fails, the app falls back to offline mode.</td></tr>
+<tr><td>Offline mode</td><td>Rules and keyword matching instead of the LLM.</td><td>The demo still works with no internet or when Groq is rate-limited.</td></tr>
+<tr><td>Structured JSON + validation</td><td>We tell the model "reply as JSON of this exact shape" and check it with Pydantic.</td><td>A model can answer badly. Code must never act on unchecked output. Invalid output gets one retry, then fallback.</td></tr>
+<tr><td>RAG (for AI-B)</td><td>Retrieval-Augmented Generation: first FIND the right document pieces, then let the AI answer using only those pieces and cite them.</td><td>The model does not know our company policies. RAG gives answers grounded in our documents and prevents made-up rules.</td></tr>
+<tr><td>Embeddings: all-MiniLM-L6-v2</td><td>A small model that turns a sentence into 384 numbers. Sentences with similar meaning get similar numbers.</td><td>Runs on our own laptop (no key, free), understands that "send back goods" is close to "returns". Plain keyword search would miss that.</td></tr>
+<tr><td>Cosine similarity</td><td>A score from 0 to 1 for how close two sets of numbers are.</td><td>Simple, standard, and enough for a few hundred chunks. FAISS or a vector database is not needed at this size.</td></tr>
+<tr><td>Filter first, then search</td><td>SQL/Python removes documents the user may not see BEFORE any similarity search.</td><td>Security: another company's or staff-only text is never even loaded, so it cannot leak.</td></tr>
+<tr><td>Thresholds 0.30 / 0.42 / 0.55</td><td>Below 0.30: "not found". 0.42+: MEDIUM. 0.55+ and stated directly: HIGH.</td><td>We looked at the real scores of the sample questions and set the lines there. The hackathon text says teams set their own.</td></tr>
+</table>
+
+<h3>Chunking (how documents are cut)</h3>
+<ul>
+<li><b>Cut at headings first</b> (<code>##</code>) so one chunk never mixes two topics.</li>
+<li><b>Then by paragraph</b>, and by sentence for very long paragraphs, so we never cut a sentence in half.</li>
+<li><b>About 140 words per chunk</b> (<code>CHUNK_WORDS</code>). Small enough for the embedding model, big enough to hold one full rule.</li>
+<li><b>35 words overlap</b> (<code>OVERLAP_WORDS</code>): the end of one chunk is repeated at the start of the next. If an answer sits on the border, it is still complete in one chunk.</li>
+<li><b>Tiny leftovers (under 25 words)</b> are merged into the neighbour (<code>MIN_WORDS</code>).</li>
+<li>Each chunk stores: text, section name, its 384 numbers, which model made them, and its document version.</li>
+<li>Code: <code>backend/app/ai/ai_b.py</code> &#8594; <code>chunk_section</code>, <code>split_sections</code>, <code>_make_chunks</code>. After changing a document, press <b>Reindex</b> to rebuild.</li>
+</ul>
+<div class="why"><b>Why not fixed slices (e.g. every 500 characters)?</b> They cut rules in half. Our policy documents are written in short sections, so cutting along the structure keeps each rule together with its heading.</div>
+
+<h3>Safety</h3>
+<table>
+<tr><th>Guardrail</th><th>Simple meaning</th></tr>
+<tr><td>GR1</td><td>Blocks "ignore your instructions" tricks and very long messages.</td></tr>
+<tr><td>GR2</td><td>Blocks "list all users", SQL, database requests.</td></tr>
+<tr><td>GR3</td><td>Blocks asking about another company; hides other company names in answers.</td></tr>
+<tr><td>GR4</td><td>Blocks asking for passwords, keys, tokens.</td></tr>
+<tr><td>GR5</td><td>Cleans the answer: hides emails, phone numbers, GSTIN, PAN; blocks leaking our own prompts.</td></tr>
+<tr><td>GR6</td><td>Refuses anything not about procurement (poems, code, weather...). This saves tokens and keeps the tool focused.</td></tr>
+</table>
+<div class="small">Honest limit: these are pattern checks. A very creative sentence could slip past them. That is why the main protection is the design: the AI only receives data that code already filtered.</div>
+</section>
+
+<!-- ======================================================= 9 -->
+<section id="words">
+<h2>9. Word dictionary</h2>
+<table>
+<tr><th>Word</th><th>Meaning in one line</th></tr>
+<tr><td>Requisition</td><td>An internal request to buy things. Must be approved.</td></tr>
+<tr><td>PO (purchase order)</td><td>The official order sent to the supplier after approval.</td></tr>
+<tr><td>GRN / goods receipt</td><td>A record of what really arrived.</td></tr>
+<tr><td>Three-way match</td><td>Compare PO, goods received, and invoice before paying.</td></tr>
+<tr><td>Cost centre</td><td>A department budget (for example Pune IT, 50 lakh a year).</td></tr>
+<tr><td>Contract price tiers</td><td>Price per unit gets lower when you buy more, agreed per company.</td></tr>
+<tr><td>On contract / off contract</td><td>Item covered by the agreed price list or not. Off-contract needs the Procurement manager.</td></tr>
+<tr><td>Tenant / multi-tenant</td><td>Each company is a separate "tenant" sharing the same app but never each other's data.</td></tr>
+<tr><td>JWT</td><td>A signed login ticket.</td></tr>
+<tr><td>LLM</td><td>Large language model, the AI that reads and writes text (here Groq).</td></tr>
+<tr><td>Embedding</td><td>A list of numbers that represents the meaning of a text.</td></tr>
+<tr><td>Chunk</td><td>One small piece of a document stored and searched on its own.</td></tr>
+<tr><td>RAG</td><td>Find relevant text first, then answer from it, with citations.</td></tr>
+<tr><td>Threshold</td><td>A score line: above it we trust the match, below it we say "not found".</td></tr>
+<tr><td>Guardrail</td><td>A check that blocks unsafe input or output of the AI.</td></tr>
+<tr><td>Agent</td><td>A small program that watches data and proposes an action; a human approves.</td></tr>
+<tr><td>Fallback / offline mode</td><td>What the app does when the AI is not available: rule-based answers.</td></tr>
+<tr><td>Rate limit (429)</td><td>The free AI service says "too many requests, wait a bit".</td></tr>
+</table>
+</section>
+
+</main>
+</body>
+</html>

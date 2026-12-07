@@ -70,13 +70,13 @@ cd ..\frontend; npm run build        # type-checks and builds the UI
 
 1. Sign in as **Rohan (buyer)** → Buying Assistant → "I need a 20-seat office setup, budget 16 lakh" → 4 items, subtotal ₹15,06,000, ₹94,000 under budget → **Add all to cart**.
 2. Catalogue → **Create requisition** (CC-PUN-IT). The detail page shows budget after = ₹3,44,000 and the route *Department head → Finance controller*. **Submit**.
-3. Sign in as **Meera (dept head)** → Approvals → Approve. Then **Kavita (Finance controller)** → Approve. A purchase order is created and the budget is committed in the same step.
+3. Sign in as **Suresh Menon (Department head of CC-PUN-IT)** → Approvals → Approve. Then **Kavita (Finance controller)** → Approve. A purchase order is created and the budget is committed in the same step.
 4. Back as Rohan → Purchase Orders → open `PO-MI-26-00797` → record the 8 backordered chairs.
 5. Sign in as **Neeraj (finance)** → Invoices: `INV-26-7731` matched, `INV-26-7742` **on hold (+2.0%)**, `INV-26-7758` matched (partial). Try to release the held one (blocked). Release a matched one.
 6. **Kavita** can accept the price variance on `INV-26-7742`; Neeraj cannot.
 7. Ask ProcureHub (any user): "What is the invoice price tolerance?" (sources shown), "What is the credit limit review process?" (not found, staff-only document is never used).
 8. Sign in as **Zenith buyer (Anand)**: different prices (VL-14 at 20 units is ₹53,900), and Meridian's orders return 404.
-9. **Suresh (manager)** → Agent Console → run the invoice agent (drafts a supplier query for the held invoice, waits for approval) and the "agent tries to approve" demo (blocked by guardrail G4).
+9. **Vikram Shah (procurement manager)** → Agent Console → run the invoice agent (drafts a supplier query for the held invoice, waits for approval) and the "agent tries to approve" demo (blocked by guardrail G4).
 
 ## Project structure
 
