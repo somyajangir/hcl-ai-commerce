@@ -414,7 +414,7 @@ def test_groq_provider_is_openai_compatible(monkeypatch):
 
 # ---------- AI-A understands ANY catalogue item, not only the 7 well-known types ----------
 @pytest.mark.parametrize("text,expected_name", [
-    ("I need 5 wireless mice", "Wireless Keyboard and Mouse"),
+    ("I need 5 wireless mice", "Mouse"),
     ("need 2 boxes of tea bags", "Tea Bags"),
     ("10 toner cartridges", "Toner Cartridge"),
     ("a standing desk", "Desk"),

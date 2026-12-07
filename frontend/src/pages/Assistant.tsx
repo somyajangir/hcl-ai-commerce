@@ -59,6 +59,17 @@ export default function Assistant() {
           {quoteMsg && <Notice tone="success">{quoteMsg}</Notice>}
           {res.blocked && <Notice tone="warn"><b>Blocked by guardrail {res.guardrail}.</b> {res.clarifyingQuestion}</Notice>}
           {res.clarifyingQuestion && !res.blocked && <Notice tone="info"><b>One question: </b>{res.clarifyingQuestion}</Notice>}
+          {res.options?.length > 0 && (
+            <Card>
+              <p className="text-sm font-medium">Matching products on your contract (price for 1 unit)</p>
+              <ul className="mt-2 space-y-1 text-sm">
+                {res.options.map((o: any) => (
+                  <li key={o.sku}>{o.productName} <span className="text-slate-500">({o.sku})</span>: <b>{inr(o.unitPrice)}</b> · {o.availability}</li>
+                ))}
+              </ul>
+              <p className="mt-2 text-xs text-slate-500">Tell me the quantity and I will price the order.</p>
+            </Card>
+          )}
 
           <div className="grid gap-4 md:grid-cols-2">
             {res.recommendations.map((r: any) => (
