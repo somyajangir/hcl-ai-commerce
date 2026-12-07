@@ -137,6 +137,21 @@ Organization: `PENDING_VERIFICATION → ACTIVE`. Approval step: `PENDING → APP
 
 ---
 
+## 2.6 Team reference diagrams (PNG, in `docs/diagrams/`)
+
+Four diagrams supplied by the team. They are kept as-is, and this section records how each one relates to the design above.
+
+| File | Shows | Relation to this design |
+|---|---|---|
+| `docs/diagrams/1_system_architecture.png` | Users, React, FastAPI, auth, routes, three service groups, AI-A/B/C, LLM, embedding model, FAISS, repository, PostgreSQL | Matches section 2. The three service groups (Company & Catalogue, Procurement, Finance) are a coarser grouping of our services (pricing, cart, budget, approval, PO, receipt, matching). Use it as the team ownership view. "Controllers" means our router/endpoint functions. **Open point: it shows FAISS.** See the note below. |
+| `docs/diagrams/2_business_flow.png` | Registration to payment, with auto-approval, changes required, rejected | Matches section 2.5. Our version adds: pending (unverified) company state, CFO step, off-contract adds Procurement manager, and an ON HOLD resolution path (credit note or controller accepts). |
+| `docs/diagrams/3_request_lifecycle.png` | Request to response through Uvicorn, router, auth dependency, Pydantic, endpoint, service, repository, SQLAlchemy, PostgreSQL | Matches our request lifecycle exactly. |
+| `docs/diagrams/4_er_diagram.png` | Core ER diagram | Matches section 4 for the core tables. It does not show `APPROVAL_RULE`, `AUDIT_LOG` or `AGENT_ACTION`, which our design has. It names the user table `USER`; we use `APP_USER` because `user` is a reserved word in PostgreSQL. |
+
+**FAISS vs PostgreSQL + NumPy (still undecided, team to choose):** at about 70 chunks, FAISS gives no speed benefit. It has no built-in metadata filter, but our rule is "filter first, search second". If the team keeps FAISS, the retrieval code must (1) pick allowed chunk ids with SQL (active, in date, own company, audience), then (2) search only those vectors. We recommend PostgreSQL + NumPy (vectors stored with the chunks, one fewer moving part). Whichever is chosen, update diagram 1 and section 9 together.
+
+---
+
 ## 3. Technology choices (what / why / alternatives)
 
 | Tech | What it does | Why us | Alternatives, and why not |
