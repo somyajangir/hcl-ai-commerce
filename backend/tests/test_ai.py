@@ -410,3 +410,22 @@ def test_groq_provider_is_openai_compatible(monkeypatch):
     monkeypatch.setattr(llm_client.httpx, "post", lambda url, **kw: sent.update(url=url, **kw) or Resp())
     assert llm_client.complete_json("sys", "user") == {"ok": True}
     assert sent["url"] == "https://api.groq.com/openai/v1/chat/completions" and sent["json"]["model"] == "openai/gpt-oss-20b"
+
+
+# ---------- AI-A understands ANY catalogue item, not only the 7 well-known types ----------
+@pytest.mark.parametrize("text,expected_name", [
+    ("I need 5 wireless mice", "Wireless Keyboard and Mouse"),
+    ("need 2 boxes of tea bags", "Tea Bags"),
+    ("10 toner cartridges", "Toner Cartridge"),
+    ("a standing desk", "Desk"),
+])
+def test_ai_a_free_text_items_from_the_whole_catalogue(client, rohan, text, expected_name):
+    r = ask_a(client, rohan, text)
+    assert r["recommendations"], r
+    assert expected_name in r["recommendations"][0]["productName"]
+
+
+def test_ai_a_item_not_on_contract_is_said_clearly(client, rohan):
+    r = ask_a(client, rohan, "order 10 safety helmets")
+    assert r["recommendations"] == []
+    assert r["notes"] or r["clarifyingQuestion"]
