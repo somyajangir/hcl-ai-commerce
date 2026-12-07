@@ -49,7 +49,7 @@ Create a file named `.env` in the project root (`D:\hcl-ai-commerce\.env`, same 
 ```
 LLM_PROVIDER=groq
 LLM_API_KEY=gsk_your_key_here          # free key from https://console.groq.com/keys
-LLM_MODEL=llama-3.1-8b-instant         # biggest free daily allowance; llama-3.3-70b-versatile is smarter but has fewer free requests
+LLM_MODEL=openai/gpt-oss-20b         # fast and a generous free daily allowance; openai/gpt-oss-120b is smarter but has a lower free limit. Groq retires models, so check https://console.groq.com/docs/models
 ```
 
 * `LLM_PROVIDER=none` (default): **offline rules mode**. No internet or key needed. Prices, totals and answers still come from the database and documents.

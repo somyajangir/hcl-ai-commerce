@@ -5,7 +5,7 @@ LLM_PROVIDER = none      -> not configured: callers use their offline rule-based
                anthropic -> Anthropic Messages API
                openai    -> any OpenAI-compatible /chat/completions server (set LLM_BASE_URL for others)
                groq      -> Groq (free tier). It speaks the OpenAI protocol, so it uses the same code with
-                            base URL https://api.groq.com/openai/v1 and a default model of llama-3.1-8b-instant
+                            base URL https://api.groq.com/openai/v1 and a default model of openai/gpt-oss-20b
 """
 import json
 import re
@@ -52,7 +52,7 @@ def complete_json(system: str, user: str) -> dict:
             base = config.LLM_BASE_URL or ("https://api.groq.com/openai/v1" if groq else "https://api.openai.com/v1")
             r = httpx.post(f"{base}/chat/completions", timeout=config.LLM_TIMEOUT_SECONDS,
                            headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
-                           json={"model": config.LLM_MODEL or ("llama-3.1-8b-instant" if groq else "gpt-4o-mini"), "temperature": 0,
+                           json={"model": config.LLM_MODEL or ("openai/gpt-oss-20b" if groq else "gpt-4o-mini"), "temperature": 0,
                                  "response_format": {"type": "json_object"},
                                  "messages": [{"role": "system", "content": system},
                                               {"role": "user", "content": user}]})

@@ -409,4 +409,4 @@ def test_groq_provider_is_openai_compatible(monkeypatch):
     monkeypatch.setattr(llm_client.config, "LLM_API_KEY", "gsk_test")
     monkeypatch.setattr(llm_client.httpx, "post", lambda url, **kw: sent.update(url=url, **kw) or Resp())
     assert llm_client.complete_json("sys", "user") == {"ok": True}
-    assert sent["url"] == "https://api.groq.com/openai/v1/chat/completions" and sent["json"]["model"] == "llama-3.1-8b-instant"
+    assert sent["url"] == "https://api.groq.com/openai/v1/chat/completions" and sent["json"]["model"] == "openai/gpt-oss-20b"
